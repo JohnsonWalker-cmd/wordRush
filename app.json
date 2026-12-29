@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "WordRush",
+    "slug": "wordrush",
+    "scheme": "wordrush",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#6C4DFF",
+          "image": "./assets/icon.png",
+          "imageWidth": 160
+        }
+      ]
+    ],
+    "ios": { "bundleIdentifier": "com.johnsonwalker.wordrush" },
+    "android": { "package": "com.johnsonwalker.wordrush" }
+  }
+}

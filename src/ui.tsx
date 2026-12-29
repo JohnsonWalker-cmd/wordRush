@@ -1,0 +1,188 @@
+import {
+  Pressable,
+  Text,
+  View,
+  ScrollView,
+  useColorScheme,
+  type TextProps,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useRouter } from "expo-router";
+import { ChevronLeft } from "lucide-react-native";
+export const usePrefs = create(
+  persist(
+    () => ({
+      theme: "System",
+      haptic: true,
+      sound: true,
+      intro: false,
+      motion: true,
+    }),
+    { name: "prefs", storage: createJSONStorage(() => AsyncStorage) },
+  ),
+);
+export const purple = "#6040eb",
+  gold = "#ffcf48";
+export function useColors() {
+  const theme = usePrefs((s) => s.theme),
+    system = useColorScheme();
+  return theme === "Dark" || (theme === "System" && system === "dark")
+    ? {
+        bg: "#101126",
+        card: "#1B1D38",
+        ink: "#fff",
+        muted: "#c1bee0",
+        soft: "#34305c",
+        accent: "#b4a6ff",
+      }
+    : {
+        bg: "#f8f9ff",
+        card: "white",
+        ink: "#17182f",
+        muted: "#626381",
+        soft: "#ebe7ff",
+        accent: purple,
+      };
+}
+export function T({
+  size = 16,
+  color,
+  heavy,
+  ...props
+}: TextProps & { size?: number; color?: string; heavy?: boolean }) {
+  const c = useColors();
+  return (
+    <Text
+      {...props}
+      style={[
+        {
+          fontSize: size,
+          color: color || c.ink,
+          fontFamily: heavy ? "Black" : "Bold",
+        },
+        props.style,
+      ]}
+    />
+  );
+}
+export function Row({ children }: { children: React.ReactNode }) {
+  return (
+    <View className="flex-row items-center justify-between gap-2">
+      {children}
+    </View>
+  );
+}
+export function Card({
+  children,
+  bg,
+}: {
+  children: React.ReactNode;
+  bg?: string;
+}) {
+  const c = useColors();
+  return (
+    <View
+      style={{
+        backgroundColor: bg || c.card,
+        padding: 18,
+        borderRadius: 24,
+        gap: 12,
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+export function Button({
+  label,
+  onPress,
+  quiet,
+  bright,
+  disabled,
+}: {
+  label: string;
+  onPress: () => void;
+  quiet?: boolean;
+  bright?: boolean;
+  disabled?: boolean;
+}) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        opacity: disabled ? 0.45 : pressed ? 0.75 : 1,
+        backgroundColor: bright ? gold : quiet ? c.soft : purple,
+        borderRadius: 17,
+        minHeight: 50,
+        padding: 12,
+        alignItems: "center",
+        justifyContent: "center",
+        borderBottomWidth: quiet ? 0 : 4,
+        borderColor: bright ? "#efa329" : "#4026ba",
+      })}
+    >
+      <T
+        heavy
+        size={17}
+        color={bright ? "#291c56" : quiet ? c.accent : "white"}
+      >
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+export function Page({
+  children,
+  title,
+  back = false,
+}: {
+  children: React.ReactNode;
+  title?: string;
+  back?: boolean;
+}) {
+  const c = useColors(),
+    r = useRouter();
+  return (
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      style={{ flex: 1, backgroundColor: c.bg }}
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          width: "100%",
+          maxWidth: 560,
+          alignSelf: "center",
+          padding: 19,
+          paddingBottom: 45,
+          gap: 16,
+          flexGrow: 1,
+        }}
+      >
+        {title && (
+          <View className="flex-row items-center gap-2">
+            {back && (
+              <Pressable
+                accessibilityLabel="Back"
+                hitSlop={10}
+                onPress={() => (r.canGoBack() ? r.back() : r.replace("/"))}
+              >
+                <ChevronLeft color={c.ink} />
+              </Pressable>
+            )}
+            <T heavy size={28}>
+              {title}
+            </T>
+          </View>
+        )}
+        {children}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
