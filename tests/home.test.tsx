@@ -13,7 +13,7 @@ jest.mock("@react-native-async-storage/async-storage", () =>
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
-jest.mock("../src/ranking", () => ({ Board: () => null, flag: () => "" }));
+jest.mock("../src/ranking", () => ({ Board: () => null }));
 jest.mock("../src/auth", () => ({
   db: { functions: { invoke: (...args: unknown[]) => mockInvoke(...args) } },
   identity: jest.requireActual("zustand").create(() => ({ id: "" })),

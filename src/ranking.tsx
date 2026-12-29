@@ -3,6 +3,7 @@ import { TextInput } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { Trophy } from "lucide-react-native";
 import { Button, Row, Card, T, useColors } from "./ui";
+import { flag } from "./countries";
 import { db, identity } from "./auth";
 type Standing = {
   position: number;
@@ -11,11 +12,6 @@ type Standing = {
   points: number;
   mine: boolean;
 };
-export function flag(code: string) {
-  return Array.from(code.toUpperCase())
-    .map((s) => String.fromCodePoint(s.charCodeAt(0) + 127397))
-    .join("");
-}
 export function Board({ preview = false }: { preview?: boolean }) {
   const [period, set] = useState("Classic"),
     [country, filter] = useState(""),

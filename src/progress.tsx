@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Medal, Flame, Lock } from "lucide-react-native";
 import { Card, Row, T, useColors } from "./ui";
 import { db, identity, useProfile } from "./auth";
-import { flag } from "./ranking";
+import { flag } from "./countries";
 export function Progress() {
   const { data: p } = useProfile(),
     c = useColors();

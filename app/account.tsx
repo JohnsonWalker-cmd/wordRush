@@ -1,15 +1,14 @@
 import { EditProfile, Providers } from "../src/providers";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { TextInput } from "react-native";
 import { Redirect, useRouter } from "expo-router";
 import { db, identity } from "../src/auth";
 import { login, register } from "../src/validation";
-import { Button, Page, T, useColors } from "../src/ui";
+import { CountryPicker } from "../src/country";
+import { Button, Field, Page, T } from "../src/ui";
 export default function Account() {
   const id = identity((s) => s.id),
-    r = useRouter(),
-    c = useColors();
+    r = useRouter();
   const [signup, toggle] = useState(false),
     [message, notify] = useState(""),
     [confirm, ask] = useState(false);
@@ -27,6 +26,34 @@ export default function Account() {
     },
   });
   if (!db) return <Redirect href="/" />;
+  const fields = [
+    {
+      name: "email",
+      label: "Email",
+      placeholder: "you@example.com",
+      keyboardType: "email-address",
+      autoComplete: "email",
+    },
+    {
+      name: "password",
+      label: "Password",
+      secret: true,
+      hint: signup ? "At least 8 characters" : undefined,
+      autoComplete: signup ? "new-password" : "current-password",
+    },
+    {
+      name: "confirm",
+      label: "Confirm password",
+      secret: true,
+      autoComplete: "new-password",
+    },
+    {
+      name: "username",
+      label: "Username",
+      hint: "3–20 letters, digits or underscores. Shown on the leaderboard.",
+      autoComplete: "username-new",
+    },
+  ] as const;
   const submit = handleSubmit(async (values) => {
     if (!db) return;
     try {
@@ -67,9 +94,9 @@ export default function Account() {
         />
       )}
       {id ? <EditProfile /> : <Providers />}
-      {message && <T accessibilityLiveRegion="polite">{message}</T>}
       {id ? (
         <>
+          {message && <T accessibilityLiveRegion="polite">{message}</T>}
           <Button
             label="Sign out"
             onPress={async () => {
@@ -94,36 +121,30 @@ export default function Account() {
         </>
       ) : (
         <>
-          {(["email", "password", "confirm", "username", "country"] as const)
-            .slice(0, signup ? 5 : 2)
-            .map((name) => (
-              <Controller
-                key={name}
-                name={name}
-                control={control}
-                render={({ field }) => (
-                  <TextInput
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    secureTextEntry={name === "password" || name === "confirm"}
-                    accessibilityLabel={name}
-                    placeholder={
-                      name === "country" ? "Country code (e.g. GB)" : name
-                    }
-                    placeholderTextColor={c.muted}
-                    style={{
-                      backgroundColor: c.card,
-                      color: c.ink,
-                      borderRadius: 15,
-                      padding: 16,
-                      fontSize: 17,
-                    }}
-                    value={field.value}
-                    onChangeText={field.onChange}
-                  />
-                )}
-              />
-            ))}
+          {fields.slice(0, signup ? 4 : 2).map(({ name, ...props }) => (
+            <Controller
+              key={name}
+              name={name}
+              control={control}
+              render={({ field }) => (
+                <Field
+                  {...props}
+                  value={field.value}
+                  onChangeText={field.onChange}
+                />
+              )}
+            />
+          ))}
+          {signup && (
+            <Controller
+              name="country"
+              control={control}
+              render={({ field }) => (
+                <CountryPicker value={field.value} onChange={field.onChange} />
+              )}
+            />
+          )}
+          {message && <T accessibilityLiveRegion="polite">{message}</T>}
           <Button
             label={signup ? "Register" : "Sign in"}
             disabled={isSubmitting}
