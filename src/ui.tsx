@@ -104,12 +104,14 @@ export function Button({
   onPress,
   quiet,
   bright,
+  danger,
   disabled,
 }: {
   label: string;
   onPress: () => void;
   quiet?: boolean;
   bright?: boolean;
+  danger?: boolean;
   disabled?: boolean;
 }) {
   const c = useColors(),
@@ -124,14 +126,20 @@ export function Button({
       // NativeWind drops function styles on devices, so track presses here.
       style={{
         opacity: disabled ? 0.45 : pressed ? 0.75 : 1,
-        backgroundColor: bright ? gold : quiet ? c.soft : purple,
+        backgroundColor: danger
+          ? "#c62828"
+          : bright
+            ? gold
+            : quiet
+              ? c.soft
+              : purple,
         borderRadius: 17,
         minHeight: 50,
         padding: 12,
         alignItems: "center",
         justifyContent: "center",
         borderBottomWidth: quiet ? 0 : 4,
-        borderColor: bright ? "#efa329" : "#4026ba",
+        borderColor: danger ? "#8e1b1b" : bright ? "#efa329" : "#4026ba",
       }}
     >
       <T

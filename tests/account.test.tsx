@@ -1,7 +1,9 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
 import Account from "../app/account";
+import { identity } from "../src/auth";
 import { countries, findCountries, flag } from "../src/countries";
-const mockSignUp = jest.fn();
+const mockSignUp = jest.fn(),
+  mockInvoke = jest.fn();
 jest.mock("@react-native-async-storage/async-storage", () =>
   jest.requireActual(
     "@react-native-async-storage/async-storage/jest/async-storage-mock",
@@ -12,7 +14,13 @@ jest.mock("expo-router", () => ({
   Redirect: () => null,
 }));
 jest.mock("../src/auth", () => ({
-  db: { auth: { signUp: (...args: unknown[]) => mockSignUp(...args) } },
+  db: {
+    auth: {
+      signUp: (...args: unknown[]) => mockSignUp(...args),
+      signOut: async () => ({ error: null }),
+    },
+    functions: { invoke: (...args: unknown[]) => mockInvoke(...args) },
+  },
   identity: jest.requireActual("zustand").create(() => ({ id: "" })),
   useProfile: () => ({ data: undefined }),
   mobileQuery: { invalidateQueries: jest.fn() },
@@ -54,4 +62,18 @@ test("sign up with labelled fields, visible password and chosen country", async 
     options: { data: { username: "Test_1", country: "NG" } },
   });
   expect(view.getByText(/Check your email/)).toBeTruthy();
+});
+test("deleting an account needs confirmation and can be cancelled", async () => {
+  mockInvoke.mockResolvedValue({ error: null });
+  identity.setState({ id: "me" });
+  const view = render(<Account />);
+  fireEvent.press(view.getByText("Delete account"));
+  fireEvent.press(view.getByText("Cancel"));
+  expect(view.queryByText("Permanently delete my account")).toBeNull();
+  expect(mockInvoke).not.toHaveBeenCalled();
+  fireEvent.press(view.getByText("Delete account"));
+  await act(async () => {
+    fireEvent.press(view.getByText("Permanently delete my account"));
+  });
+  expect(mockInvoke).toHaveBeenCalledWith("play", { body: { kind: "delete" } });
 });

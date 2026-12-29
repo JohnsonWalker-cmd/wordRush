@@ -5,13 +5,14 @@ import { Redirect, useRouter } from "expo-router";
 import { db, identity } from "../src/auth";
 import { login, register } from "../src/validation";
 import { CountryPicker } from "../src/country";
-import { Button, Field, Page, T } from "../src/ui";
+import { Button, Card, Field, Page, T } from "../src/ui";
 export default function Account() {
   const id = identity((s) => s.id),
     r = useRouter();
   const [signup, toggle] = useState(false),
     [message, notify] = useState(""),
-    [confirm, ask] = useState(false);
+    [confirm, ask] = useState(false),
+    [deleting, wait] = useState(false);
   const {
     control,
     handleSubmit,
@@ -84,6 +85,21 @@ export default function Account() {
       notify("Connection failed. Please retry.");
     }
   });
+  async function remove() {
+    wait(true);
+    try {
+      const { error } = await db!.functions.invoke("play", {
+        body: { kind: "delete" },
+      });
+      if (error) return notify("Could not delete account.");
+      await db!.auth.signOut({ scope: "local" });
+      r.replace("/");
+    } catch {
+      notify("Connection failed. Please retry.");
+    } finally {
+      wait(false);
+    }
+  }
   return (
     <Page title={id ? "Account" : signup ? "Create account" : "Sign in"} back>
       {!signup && !id && db && (
@@ -105,19 +121,26 @@ export default function Account() {
               else r.replace("/");
             }}
           />
-          <Button
-            quiet
-            label={confirm ? "Permanently delete my account" : "Delete account"}
-            onPress={async () => {
-              if (!confirm) return ask(true);
-              const { error } = await db!.functions.invoke("play", {
-                body: { kind: "delete" },
-              });
-              if (error) return notify("Could not delete account.");
-              await db!.auth.signOut({ scope: "local" });
-              r.replace("/");
-            }}
-          />
+          {confirm ? (
+            <Card>
+              <T heavy size={18}>
+                Delete your account?
+              </T>
+              <T>
+                This permanently deletes your account and ranked scores. It
+                cannot be undone.
+              </T>
+              <Button quiet label="Cancel" onPress={() => ask(false)} />
+              <Button
+                danger
+                disabled={deleting}
+                label="Permanently delete my account"
+                onPress={remove}
+              />
+            </Card>
+          ) : (
+            <Button quiet label="Delete account" onPress={() => ask(true)} />
+          )}
         </>
       ) : (
         <>

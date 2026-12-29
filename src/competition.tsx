@@ -4,7 +4,10 @@ import { CalendarDays } from "lucide-react-native";
 import { db, identity } from "./auth";
 import { remote, session } from "./game/store";
 import { Button, Card, Row, T, useColors } from "./ui";
-export function useRanked(mode: "Classic" | "Daily") {
+export function useRanked(
+  mode: "Classic" | "Daily",
+  go: "push" | "replace" = "push",
+) {
   const r = useRouter(),
     { busy, error } = session();
   const [tried, attempt] = useState(false);
@@ -12,7 +15,7 @@ export function useRanked(mode: "Classic" | "Daily") {
     attempt(true);
     if (await remote(mode, "start")) {
       attempt(false);
-      r.push(session.getState().game?.done ? "/results" : "/game");
+      r[go](session.getState().game?.done ? "/results" : "/game");
     }
   }
   return { play, busy, error: tried ? error : "" };
