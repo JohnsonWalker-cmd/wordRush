@@ -1,7 +1,7 @@
 import { Progress } from "../../src/progress";
 import { Board } from "../../src/ranking";
-import { Competition } from "../../src/competition";
-import { useProfile } from "../../src/auth";
+import { Competition, useRanked } from "../../src/competition";
+import { db, identity, useProfile } from "../../src/auth";
 import { Pressable, View } from "react-native";
 import {
   Settings,
@@ -29,12 +29,18 @@ export default function Home() {
   const r = useRouter(),
     c = useColors(),
     intro = usePrefs((s) => s.intro),
-    runs = historyStore((s) => s.runs);
+    runs = historyStore((s) => s.runs),
+    id = identity((s) => s.id),
+    ranked = useRanked("Classic");
   const { data: profile } = useProfile();
   const best = Math.max(
     0,
     ...runs.filter((g) => g.mode === "Classic").map((g) => g.score),
   );
+  const unranked = () => {
+    begin("Classic");
+    r.push("/game");
+  };
   if (!intro) return <Intro />;
   return (
     <Page>
@@ -73,7 +79,7 @@ export default function Home() {
           </Row>
           <Row>
             <Trophy color={gold} size={18} />
-            <T color="white">Best {best}</T>
+            <T color="white">Best {id ? (profile?.best ?? 0) : best}</T>
           </Row>
         </Row>
         <Tiles word="R_SH" />
@@ -88,14 +94,37 @@ export default function Home() {
         <T color="white" style={{ textAlign: "center", marginBottom: 9 }}>
           Fill the blanks. Climb the ranks.
         </T>
-        <Button
-          bright
-          label={profile ? "Play unranked" : "Play Classic"}
-          onPress={() => {
-            begin("Classic");
-            r.push("/game");
-          }}
-        />
+        {id ? (
+          <>
+            {ranked.error && (
+              <T color="white" accessibilityLiveRegion="polite">
+                {ranked.error}
+              </T>
+            )}
+            <Button
+              bright
+              label="Play Ranked Classic"
+              disabled={ranked.busy}
+              onPress={ranked.play}
+            />
+            <T color="white" size={13} style={{ textAlign: "center" }}>
+              Counts towards the leaderboard. The clock keeps running if you
+              leave.
+            </T>
+            <Button quiet label="Play unranked" onPress={unranked} />
+          </>
+        ) : (
+          <>
+            <Button bright label="Play Classic" onPress={unranked} />
+            {db && (
+              <Button
+                quiet
+                label="Sign in to compete"
+                onPress={() => r.push("/account")}
+              />
+            )}
+          </>
+        )}
       </Card>
       <T heavy size={22}>
         More ways to play

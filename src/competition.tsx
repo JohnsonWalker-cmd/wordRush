@@ -4,20 +4,38 @@ import { CalendarDays } from "lucide-react-native";
 import { db, identity } from "./auth";
 import { remote, session } from "./game/store";
 import { Button, Card, Row, T, useColors } from "./ui";
-export function Competition() {
-  const id = identity((s) => s.id),
-    r = useRouter(),
-    c = useColors(),
+export function useRanked(mode: "Classic" | "Daily") {
+  const r = useRouter(),
     { busy, error } = session();
+  const [tried, attempt] = useState(false);
+  async function play() {
+    attempt(true);
+    if (await remote(mode, "start")) {
+      attempt(false);
+      r.push(session.getState().game?.done ? "/results" : "/game");
+    }
+  }
+  return { play, busy, error: tried ? error : "" };
+}
+function Countdown() {
   const [now, tick] = useState(Date.now());
   useEffect(() => {
     const timer = setInterval(() => tick(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
-  async function play(mode: "Classic" | "Daily") {
-    if (await remote(mode, "start"))
-      r.push(session.getState().game?.done ? "/results" : "/game");
-  }
+  return (
+    <T>
+      Resets in{" "}
+      {new Date(86399999 - (now % 86400000)).toISOString().slice(11, 19)} · One
+      ranked attempt per UTC day. The clock keeps running if you leave.
+    </T>
+  );
+}
+export function Competition() {
+  const id = identity((s) => s.id),
+    r = useRouter(),
+    c = useColors(),
+    { play, busy, error } = useRanked("Daily");
   return (
     <Card>
       <Row>
@@ -30,27 +48,16 @@ export function Competition() {
           Local edition · Connect Supabase to enable worldwide play.
         </T>
       ) : !id ? (
-        <Button label="Sign in to compete" onPress={() => r.push("/account")} />
+        <Button
+          quiet
+          label="Sign in to play Daily"
+          onPress={() => r.push("/account")}
+        />
       ) : (
         <>
-          <T>
-            Resets in{" "}
-            {new Date(86399999 - (now % 86400000)).toISOString().slice(11, 19)}{" "}
-            · One ranked attempt per UTC day. Ranked clocks keep running when
-            you leave.
-          </T>
-          {error && <T>{error}</T>}
-          <Button
-            label="Play or resume Daily"
-            disabled={busy}
-            onPress={() => play("Daily")}
-          />
-          <Button
-            quiet
-            label="Ranked Classic"
-            disabled={busy}
-            onPress={() => play("Classic")}
-          />
+          <Countdown />
+          {error && <T accessibilityLiveRegion="polite">{error}</T>}
+          <Button label="Play or resume Daily" disabled={busy} onPress={play} />
         </>
       )}
     </Card>
