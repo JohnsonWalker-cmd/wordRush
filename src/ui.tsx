@@ -112,13 +112,17 @@ export function Button({
   bright?: boolean;
   disabled?: boolean;
 }) {
-  const c = useColors();
+  const c = useColors(),
+    [pressed, press] = useState(false);
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => ({
+      onPressIn={() => press(true)}
+      onPressOut={() => press(false)}
+      // NativeWind drops function styles on devices, so track presses here.
+      style={{
         opacity: disabled ? 0.45 : pressed ? 0.75 : 1,
         backgroundColor: bright ? gold : quiet ? c.soft : purple,
         borderRadius: 17,
@@ -128,7 +132,7 @@ export function Button({
         justifyContent: "center",
         borderBottomWidth: quiet ? 0 : 4,
         borderColor: bright ? "#efa329" : "#4026ba",
-      })}
+      }}
     >
       <T
         heavy
