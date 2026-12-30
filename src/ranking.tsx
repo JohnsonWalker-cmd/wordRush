@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { Trophy } from "lucide-react-native";
 import { CountryPicker } from "./country";
-import { Button, Field, Row, Card, T, purple, useColors } from "./ui";
+import { Button, Field, Row, Card, Segments, T, useColors } from "./ui";
 import { flag } from "./countries";
 import { db, identity } from "./auth";
 type Standing = {
@@ -52,36 +52,12 @@ export function Board({ preview = false }: { preview?: boolean }) {
       </Row>
       {!preview && (
         <>
-          <View
-            accessibilityRole="tablist"
-            style={{
-              flexDirection: "row",
-              padding: 4,
-              borderRadius: 15,
-              backgroundColor: c.soft,
-            }}
-          >
-            {["Classic", "Weekly", "Daily"].map((p) => (
-              <Pressable
-                key={p}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: p === period }}
-                onPress={() => set(p)}
-                style={{
-                  flex: 1,
-                  minHeight: 44,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: 12,
-                  backgroundColor: p === period ? purple : "transparent",
-                }}
-              >
-                <T heavy size={15} color={p === period ? "white" : c.accent}>
-                  {p}
-                </T>
-              </Pressable>
-            ))}
-          </View>
+          <Segments
+            label="Leaderboard period"
+            value={period}
+            onChange={set}
+            options={["Classic", "Weekly", "Daily"].map((value) => ({ value }))}
+          />
           <T size={13} color={c.muted}>
             {period === "Classic"
               ? "Best ranked Classic scores of all time"
