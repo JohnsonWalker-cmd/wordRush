@@ -9,7 +9,7 @@ export default function Profile() {
     r = useRouter();
   const answers = runs.flatMap((g) => g.answers);
   return (
-    <Page title="Profile">
+    <Page title="Profile" tabs>
       <Progress />
       {db && (
         <Button
