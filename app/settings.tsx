@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ChevronUp,
   CircleHelp,
+  FileText,
   Monitor,
   Moon,
   ShieldCheck,
@@ -311,6 +312,11 @@ export default function Settings() {
             country and competitive scores are public.
           </T>
         </Details>
+        <Link
+          icon={FileText}
+          label="Privacy policy"
+          onPress={() => r.push("/privacy")}
+        />
       </Group>
     </Page>
   );

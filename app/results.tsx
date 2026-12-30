@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Share, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useRouter, Redirect } from "expo-router";
 import {
   Bookmark,
@@ -11,6 +11,7 @@ import {
 import { Button, Card, Page, T, useColors } from "../src/ui";
 import { identity } from "../src/auth";
 import { useRanked } from "../src/competition";
+import { shareResult } from "../src/share";
 import {
   session,
   save,
@@ -52,6 +53,7 @@ function Action({
 export default function Results() {
   // Keep this round on screen while the next one loads into the session.
   const [{ game: g, ranked: live }] = useState(() => session.getState());
+  const [sent, notify] = useState("");
   const r = useRouter(),
     c = useColors(),
     id = identity((s) => s.id),
@@ -142,13 +144,29 @@ export default function Results() {
           <Action
             icon={Share2}
             label="Share"
-            onPress={() =>
-              Share.share({
-                message: `WordRush · ${g.mode} · ${g.score} points · ${total}`,
-              }).catch(() => {})
-            }
+            onPress={async () => {
+              const outcome = await shareResult(
+                `WordRush · ${g.mode} · ${g.score} points · ${total}`,
+              );
+              notify(
+                outcome === "copied"
+                  ? "Result copied. Paste it anywhere to share."
+                  : outcome === "failed"
+                    ? "Could not share your result."
+                    : "",
+              );
+            }}
           />
         </View>
+        {sent && (
+          <T
+            size={14}
+            accessibilityLiveRegion="polite"
+            style={{ textAlign: "center" }}
+          >
+            {sent}
+          </T>
+        )}
       </Card>
       <T size={22} heavy>
         Word review
