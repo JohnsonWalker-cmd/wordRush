@@ -1,5 +1,6 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
 import Account from "../app/account";
+import { CountryPicker } from "../src/country";
 import { identity } from "../src/auth";
 import { countries, findCountries, flag } from "../src/countries";
 const mockSignUp = jest.fn(),
@@ -76,4 +77,10 @@ test("deleting an account needs confirmation and can be cancelled", async () => 
     fireEvent.press(view.getByText("Permanently delete my account"));
   });
   expect(mockInvoke).toHaveBeenCalledWith("play", { body: { kind: "delete" } });
+});
+test("saved codes outside the list stay visible", () => {
+  const view = render(<CountryPicker value="UK" onChange={() => {}} />);
+  expect(view.getByLabelText("Country: UK")).toBeTruthy();
+  view.rerender(<CountryPicker value="ZZ" onChange={() => {}} />);
+  expect(view.getByLabelText("Country: not selected")).toBeTruthy();
 });

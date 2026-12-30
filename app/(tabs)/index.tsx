@@ -79,7 +79,7 @@ export default function Home() {
           </Row>
           <Row>
             <Trophy color={gold} size={18} />
-            <T color="white">Best {id ? (profile?.best ?? 0) : best}</T>
+            <T color="white">Best {id ? (profile?.best ?? "–") : best}</T>
           </Row>
         </Row>
         <Tiles word="R_SH" />

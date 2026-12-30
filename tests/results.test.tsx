@@ -13,6 +13,8 @@ jest.mock("@react-native-async-storage/async-storage", () =>
 );
 jest.mock("expo-router", () => ({
   useRouter: () => ({ replace: mockReplace }),
+  useFocusEffect: (effect: () => () => void) =>
+    jest.requireActual("react").useEffect(effect, [effect]),
   Redirect: () => {
     mockRedirect();
     return null;
@@ -89,4 +91,18 @@ test("words can be saved and removed", () => {
   expect(historyStore.getState().saved).toHaveLength(1);
   fireEvent.press(view.getByLabelText("Remove BOOK from My Words"));
   expect(historyStore.getState().saved).toHaveLength(0);
+});
+test("leaving Results cancels a pending ranked start", async () => {
+  let settle = (_: unknown) => {};
+  mockInvoke.mockReturnValue(new Promise((resolve) => (settle = resolve)));
+  const view = show("Classic", true);
+  fireEvent.press(view.getByText("Play ranked again"));
+  expect(session.getState().busy).toBe(true);
+  view.unmount();
+  expect(session.getState().busy).toBe(false);
+  await act(async () =>
+    settle({ data: { game: { done: false }, id: "late", server: Date.now() } }),
+  );
+  expect(mockReplace).not.toHaveBeenCalled();
+  expect(session.getState().id).not.toBe("late");
 });

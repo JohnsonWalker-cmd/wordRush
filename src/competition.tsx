@@ -1,24 +1,40 @@
-import { useEffect, useState } from "react";
-import { useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
 import { CalendarDays } from "lucide-react-native";
 import { db, identity } from "./auth";
-import { remote, session } from "./game/store";
+import { abandon, remote, session } from "./game/store";
 import { Button, Card, Row, T, useColors } from "./ui";
 export function useRanked(
   mode: "Classic" | "Daily",
   go: "push" | "replace" = "push",
 ) {
   const r = useRouter(),
-    { busy, error } = session();
-  const [tried, attempt] = useState(false);
+    { busy, error, starting } = session();
+  const [tried, attempt] = useState(false),
+    pending = useRef<object | null>(null);
+  // Leaving the screen cancels a start that has not been answered yet.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        if (pending.current) abandon();
+        pending.current = null;
+      },
+      [],
+    ),
+  );
   async function play() {
+    if (session.getState().busy) return;
     attempt(true);
-    if (await remote(mode, "start")) {
+    const request = {};
+    pending.current = request;
+    const started = await remote(mode, "start");
+    if (pending.current === request) pending.current = null;
+    if (started) {
       attempt(false);
       r[go](session.getState().game?.done ? "/results" : "/game");
     }
   }
-  return { play, busy, error: tried ? error : "" };
+  return { play, busy, error: tried && starting === mode ? error : "" };
 }
 function Countdown() {
   const [now, tick] = useState(Date.now());

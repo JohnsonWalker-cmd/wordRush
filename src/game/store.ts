@@ -33,16 +33,24 @@ export const session = create(() => ({
   ranked: false,
   busy: false,
   error: "",
+  starting: "",
   id: "",
   offset: 0,
 }));
 let local: Run;
+// Each new game or request takes a turn. Replies from older turns are ignored.
+let turn = 0;
+export function abandon() {
+  turn++;
+  session.setState({ busy: false, error: "" });
+}
 export function begin(
   mode: Mode,
   level = "Easy",
   category = "All",
   timed = true,
 ) {
+  turn++;
   const recent = historyStore.getState().runs[0]?.answers.map((a) => a.p.word);
   local = start(
     generate(words, mode, level, category, Math.random, recent),
@@ -91,7 +99,12 @@ export async function remote(
   input = "",
 ) {
   if (!db || session.getState().busy) return false;
-  session.setState({ busy: true, error: "" });
+  const mine = ++turn;
+  session.setState({
+    busy: true,
+    error: "",
+    starting: kind === "start" ? mode : "",
+  });
   try {
     const { data, error } = await db.functions.invoke("play", {
       body: { mode, kind, id, version, input },
@@ -99,6 +112,12 @@ export async function remote(
     });
     if (error || !data?.game) throw Error();
     const game: Game = data.game;
+    // A finished ranked game still belongs in history after the player moves on.
+    if (game.done) {
+      record(game, data.id, true);
+      void mobileQuery.invalidateQueries();
+    }
+    if (mine !== turn) return false;
     session.setState({
       game,
       id: data.id,
@@ -106,12 +125,9 @@ export async function remote(
       offset: data.server - Date.now(),
       busy: false,
     });
-    if (game.done) {
-      record(game, data.id, true);
-      void mobileQuery.invalidateQueries();
-    }
     return true;
   } catch {
+    if (mine !== turn) return false;
     session.setState({
       busy: false,
       error: "Connection interrupted. Reconnect to sync the server clock.",
@@ -120,6 +136,7 @@ export async function remote(
   }
 }
 export function replay(g: Game) {
+  turn++;
   local = start(
     g.answers.map((a) => a.p),
     "Daily",
@@ -130,6 +147,7 @@ export function replay(g: Game) {
     ranked: false,
     id: String(Date.now()),
     offset: 0,
+    busy: false,
     error: "",
   });
 }

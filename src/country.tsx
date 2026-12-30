@@ -22,6 +22,8 @@ export function CountryPicker({
   const chosen =
     countries.find((x) => x.code === value) ||
     (all && !value ? everywhere : undefined);
+  // Older profiles may hold a code outside the list. ZZ means not chosen yet.
+  const unlisted = !chosen && value !== "ZZ" ? value : "";
   const text = (x: Country) => (x.code ? flag(x.code) : "🌍") + "  " + x.name;
   const close = () => {
     show(false);
@@ -32,7 +34,7 @@ export function CountryPicker({
       <T size={14}>{label}</T>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${chosen?.name || "not selected"}`}
+        accessibilityLabel={`${label}: ${chosen?.name || unlisted || "not selected"}`}
         onPress={() => show(true)}
         style={{
           backgroundColor: c.card,
@@ -47,9 +49,9 @@ export function CountryPicker({
             numberOfLines={1}
             size={17}
             style={{ flex: 1 }}
-            color={chosen ? c.ink : c.muted}
+            color={chosen || unlisted ? c.ink : c.muted}
           >
-            {chosen ? text(chosen) : "Choose your country"}
+            {chosen ? text(chosen) : unlisted || "Choose your country"}
           </T>
           <ChevronDown color={c.muted} />
         </Row>
