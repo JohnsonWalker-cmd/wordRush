@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { Platform } from "react-native";
 import "../global.css";
 import { Stack } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -17,6 +19,12 @@ export default function Layout() {
     Bold: Nunito_700Bold,
     Black: Nunito_900Black,
   });
+  // The browser paints this behind the app, so it must match the chosen theme.
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    document.documentElement.style.backgroundColor = c.bg;
+    document.body.style.backgroundColor = c.bg;
+  }, [c.bg]);
   if (!ready && !error) return null;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
