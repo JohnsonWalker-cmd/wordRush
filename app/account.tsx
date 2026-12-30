@@ -173,6 +173,13 @@ export default function Account() {
             disabled={isSubmitting}
             onPress={submit}
           />
+          {signup && (
+            <Button
+              quiet
+              label="Read the privacy policy"
+              onPress={() => r.push("/privacy")}
+            />
+          )}
           <Button
             quiet
             label={signup ? "Already registered? Sign in" : "Create an account"}

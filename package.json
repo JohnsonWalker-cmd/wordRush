@@ -5,6 +5,7 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
+    "build:web": "node scripts/build-web.mjs",
     "test": "jest --runInBand",
     "lint": "eslint app src tests",
     "check": "tsc --noEmit",

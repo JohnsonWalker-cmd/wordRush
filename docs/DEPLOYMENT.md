@@ -17,6 +17,16 @@ In Auth → Email Templates → Reset Password, include the OTP placeholder `{{ 
 
 3. Before native distribution, verify ownership of the example package identifiers in app.json and set your own. Run `npx eas-cli login`, `npx eas-cli init`, and set the two EXPO_PUBLIC variables under the appropriate EAS environment. Run `npx eas-cli build --profile preview --platform android` and the equivalent with ios. iOS internal distribution requires device registration and Apple credentials. For production use the production profile after device QA, privacy disclosures, account deletion verification and store assets. No submission step is automated.
 
+## Web release on Vercel
+
+1. Import the GitHub repository in Vercel. `vercel.json` sets the build command, output folder and page routing.
+2. Add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as environment variables. The public contact address is set in `app/privacy.tsx`. Set `SITE_URL` only if link previews should use a different address from the Vercel production domain. Never add the service role key.
+3. In Supabase Authentication → URL Configuration, set the Site URL to the live address. Confirmation links open there.
+4. Connect a custom SMTP provider in Supabase before inviting players. The built-in sender is for testing.
+5. On the live site, refresh `/settings`, register with a new email, recover the password, finish a ranked game and share the result.
+
+Run `npm run build:web` and `npx serve -s dist` to check the same build locally.
+
 ## Optional mobile OAuth
 
 - In Supabase Authentication → URL Configuration, add `wordrush://account` as an allowed redirect. Copy the exact callback shown in each Supabase provider panel. For hosted projects it normally has the form `https://PROJECT_REF.supabase.co/auth/v1/callback`.
