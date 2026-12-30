@@ -14,7 +14,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { ChevronLeft, Eye, EyeOff } from "lucide-react-native";
+import { ChevronLeft, Eye, EyeOff, type LucideIcon } from "lucide-react-native";
 export const usePrefs = create(
   persist(
     () => ({
@@ -150,6 +150,63 @@ export function Button({
         {label}
       </T>
     </Pressable>
+  );
+}
+export function Segments({
+  options,
+  value,
+  onChange,
+  label,
+  role = "tab",
+}: {
+  options: { value: string; icon?: LucideIcon }[];
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  role?: "tab" | "radio";
+}) {
+  const c = useColors();
+  return (
+    <View
+      accessibilityRole={role === "tab" ? "tablist" : "radiogroup"}
+      accessibilityLabel={label}
+      style={{
+        flexDirection: "row",
+        padding: 4,
+        borderRadius: 15,
+        backgroundColor: c.soft,
+      }}
+    >
+      {options.map(({ value: option, icon: Icon }) => {
+        const on = option === value,
+          color = on ? "white" : c.accent;
+        return (
+          <Pressable
+            key={option}
+            accessibilityRole={role}
+            accessibilityLabel={option}
+            aria-selected={role === "tab" ? on : undefined}
+            aria-checked={role === "radio" ? on : undefined}
+            onPress={() => onChange(option)}
+            style={{
+              flex: 1,
+              flexDirection: "row",
+              gap: 6,
+              minHeight: 44,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: 12,
+              backgroundColor: on ? purple : "transparent",
+            }}
+          >
+            {Icon && <Icon size={17} color={color} />}
+            <T heavy size={15} color={color}>
+              {option}
+            </T>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 export function Field({
