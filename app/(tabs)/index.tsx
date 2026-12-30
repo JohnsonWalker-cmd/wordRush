@@ -43,7 +43,7 @@ export default function Home() {
   };
   if (!intro) return <Intro />;
   return (
-    <Page>
+    <Page tabs>
       <Row>
         <Row>
           <View

@@ -8,8 +8,11 @@ import {
   type TextInputProps,
   type TextProps,
 } from "react-native";
-import { useState } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useContext, useState } from "react";
+import {
+  SafeAreaInsetsContext,
+  SafeAreaView,
+} from "react-native-safe-area-context";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -263,13 +266,16 @@ export function Page({
   children,
   title,
   back = false,
+  tabs = false,
 }: {
   children: React.ReactNode;
   title?: string;
   back?: boolean;
+  tabs?: boolean;
 }) {
   const c = useColors(),
-    r = useRouter();
+    r = useRouter(),
+    inset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
     <SafeAreaView
       edges={["top", "left", "right"]}
@@ -282,7 +288,8 @@ export function Page({
           maxWidth: 560,
           alignSelf: "center",
           padding: 19,
-          paddingBottom: 45,
+          // Lets the last item scroll clear of the floating tab bar.
+          paddingBottom: tabs ? 96 + Math.max(inset, 12) : 45,
           gap: 16,
           flexGrow: 1,
         }}

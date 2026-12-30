@@ -45,7 +45,7 @@ export function Intro() {
   const finish = () => usePrefs.setState({ intro: true });
   const Icon = [Zap, Timer, Trophy][step];
   return (
-    <Page>
+    <Page tabs>
       <View style={{ flex: 1, justifyContent: "center", gap: 22 }}>
         <T size={28} heavy style={{ textAlign: "center" }}>
           WordRush
