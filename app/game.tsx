@@ -154,23 +154,24 @@ export default function Play() {
             mask={p.mask}
             submit={(value) => send(g, "submit", value)}
             disabled={busy || !!error}
-          />
-          <Row>
-            {g.mode !== "Daily" && (
+          >
+            <Row>
+              {g.mode !== "Daily" && (
+                <Button
+                  quiet
+                  label={"Hint · " + (g.mode === "Practice" ? "∞" : g.hints)}
+                  disabled={!g.hints || busy || !!error}
+                  onPress={() => send(g, "hint")}
+                />
+              )}
               <Button
                 quiet
-                label={"Hint · " + (g.mode === "Practice" ? "∞" : g.hints)}
-                disabled={!g.hints || busy || !!error}
-                onPress={() => send(g, "hint")}
+                label={g.mode === "Classic" ? "Skip  −1 ♥" : "Skip"}
+                disabled={busy || !!error}
+                onPress={() => send(g, "skip")}
               />
-            )}
-            <Button
-              quiet
-              label={g.mode === "Classic" ? "Skip  −1 ♥" : "Skip"}
-              disabled={busy || !!error}
-              onPress={() => send(g, "skip")}
-            />
-          </Row>
+            </Row>
+          </Keyboard>
         </>
       )}
     </Page>

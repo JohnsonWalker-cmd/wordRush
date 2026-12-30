@@ -1,8 +1,9 @@
-import { Platform, TextInput } from "react-native";
+import { Platform } from "react-native";
 import { useState } from "react";
 import * as Browser from "expo-web-browser";
 import { useRouter } from "expo-router";
-import { Button, Card, T, useColors } from "./ui";
+import { CountryPicker } from "./country";
+import { Button, Card, Field, T } from "./ui";
 import { db, useProfile, mobileQuery } from "./auth";
 export function Providers() {
   const [message, notify] = useState(""),
@@ -50,34 +51,18 @@ export function Providers() {
   );
 }
 export function EditProfile() {
-  const { data: p } = useProfile(),
-    c = useColors();
+  const { data: p } = useProfile();
   const [name, set] = useState<string>(),
     [country, choose] = useState<string>(),
     [message, notify] = useState("");
   if (!p) return null;
-  const style = {
-    padding: 14,
-    backgroundColor: c.soft,
-    color: c.ink,
-    borderRadius: 12,
-  };
   return (
     <Card>
-      <T>Username</T>
-      <TextInput
-        accessibilityLabel="Username"
-        style={style}
-        value={name ?? p.username}
-        onChangeText={set}
-      />
-      <T>Country code · One change per 30 days</T>
-      <TextInput
-        accessibilityLabel="Country"
-        style={style}
-        maxLength={2}
+      <Field label="Username" value={name ?? p.username} onChangeText={set} />
+      <CountryPicker
+        label="Country · One change per 30 days"
         value={country ?? p.country_code}
-        onChangeText={(v) => choose(v.toUpperCase())}
+        onChange={choose}
       />
       {message && <T>{message}</T>}
       <Button
@@ -90,9 +75,7 @@ export function EditProfile() {
             !/^[A-Z]{2}$/.test(code) ||
             code === "ZZ"
           )
-            return notify(
-              "Enter a valid username and two-letter country code.",
-            );
+            return notify("Enter a valid username and choose a country.");
           const { error } = await db!.rpc("edit_profile", {
             handle,
             country: code,

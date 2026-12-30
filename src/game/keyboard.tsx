@@ -1,15 +1,67 @@
-import { Pressable, TextInput, View } from "react-native";
-import { useState } from "react";
+import { Pressable, TextInput, useWindowDimensions, View } from "react-native";
+import { useState, type ReactNode } from "react";
 import { Delete } from "lucide-react-native";
-import { Button, T, useColors, purple } from "../ui";
+import { T, useColors, purple } from "../ui";
+function Key({
+  label,
+  onPress,
+  children,
+  wide,
+  ready,
+  disabled,
+}: {
+  label: string;
+  onPress: () => void;
+  children: ReactNode;
+  wide?: boolean;
+  ready?: boolean;
+  disabled?: boolean;
+}) {
+  const c = useColors(),
+    { height } = useWindowDimensions(),
+    [pressed, press] = useState(false);
+  // The gaps between keys belong to the touch area, so near misses still count.
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={disabled}
+      onPress={onPress}
+      onPressIn={() => press(true)}
+      onPressOut={() => press(false)}
+      style={{
+        flex: wide ? 1.5 : 1,
+        height: height < 700 ? 54 : 64,
+        paddingHorizontal: 2.5,
+        paddingVertical: 3,
+      }}
+    >
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: 8,
+          borderBottomWidth: 3,
+          borderColor: "rgba(0,0,0,0.2)",
+          backgroundColor: pressed || ready ? purple : c.soft,
+        }}
+      >
+        {children}
+      </View>
+    </Pressable>
+  );
+}
 export function Keyboard({
   mask,
   submit,
   disabled,
+  children,
 }: {
   mask: string;
   submit: (value: string) => void;
   disabled: boolean;
+  children?: ReactNode;
 }) {
   const c = useColors();
   const [letters, set] = useState<Record<number, string>>({});
@@ -23,6 +75,7 @@ export function Keyboard({
   const value = [...mask]
     .map((x, i) => (x === "_" ? letters[i] || "_" : x))
     .join("");
+  const ready = !disabled && !value.includes("_");
   function key(k: string) {
     if (disabled) return;
     if (k === "Enter") {
@@ -46,7 +99,7 @@ export function Keyboard({
     }
   }
   return (
-    <View style={{ gap: 18 }}>
+    <View style={{ flexGrow: 1, gap: 14 }}>
       <TextInput
         autoFocus
         showSoftInputOnFocus={false}
@@ -110,45 +163,41 @@ export function Keyboard({
           );
         })}
       </View>
-      {["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM<"].map((row) => (
-        <View
-          key={row}
-          style={{ flexDirection: "row", gap: 4, justifyContent: "center" }}
-        >
-          {[...row].map((k) => (
-            <Pressable
-              key={k}
-              accessibilityRole="button"
-              accessibilityLabel={k === "<" ? "Backspace" : k}
-              onPress={() => key(k === "<" ? "Backspace" : k)}
-              style={({ pressed }) => ({
-                flex: k === "<" ? 1.6 : 1,
-                maxWidth: k === "<" ? "15%" : "9.2%",
-                height: 47,
-                borderRadius: 9,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: pressed ? purple : c.card,
-                borderBottomWidth: 3,
-                borderColor: c.soft,
-              })}
-            >
-              {k === "<" ? (
-                <Delete size={21} color={c.ink} />
-              ) : (
-                <T heavy size={18}>
+      <View style={{ flexGrow: 1 }} />
+      {children}
+      <View style={{ marginHorizontal: -14 }}>
+        {["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].map((row, i) => (
+          <View key={row} style={{ flexDirection: "row" }}>
+            {i === 1 && <View style={{ flex: 0.5 }} />}
+            {i === 2 && (
+              <Key
+                wide
+                label="Submit"
+                ready={ready}
+                disabled={!ready}
+                onPress={() => key("Enter")}
+              >
+                <T heavy size={13} color={ready ? "white" : c.muted}>
+                  ENTER
+                </T>
+              </Key>
+            )}
+            {[...row].map((k) => (
+              <Key key={k} label={k} onPress={() => key(k)}>
+                <T heavy size={21}>
                   {k}
                 </T>
-              )}
-            </Pressable>
-          ))}
-        </View>
-      ))}
-      <Button
-        label="Submit"
-        disabled={disabled || value.includes("_")}
-        onPress={() => key("Enter")}
-      />
+              </Key>
+            ))}
+            {i === 1 && <View style={{ flex: 0.5 }} />}
+            {i === 2 && (
+              <Key wide label="Backspace" onPress={() => key("Backspace")}>
+                <Delete size={25} color={c.ink} />
+              </Key>
+            )}
+          </View>
+        ))}
+      </View>
     </View>
   );
 }

@@ -3,15 +3,18 @@ import {
   Text,
   View,
   ScrollView,
+  TextInput,
   useColorScheme,
+  type TextInputProps,
   type TextProps,
 } from "react-native";
+import { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { ChevronLeft } from "lucide-react-native";
+import { ChevronLeft, Eye, EyeOff } from "lucide-react-native";
 export const usePrefs = create(
   persist(
     () => ({
@@ -101,31 +104,43 @@ export function Button({
   onPress,
   quiet,
   bright,
+  danger,
   disabled,
 }: {
   label: string;
   onPress: () => void;
   quiet?: boolean;
   bright?: boolean;
+  danger?: boolean;
   disabled?: boolean;
 }) {
-  const c = useColors();
+  const c = useColors(),
+    [pressed, press] = useState(false);
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => ({
+      onPressIn={() => press(true)}
+      onPressOut={() => press(false)}
+      // NativeWind drops function styles on devices, so track presses here.
+      style={{
         opacity: disabled ? 0.45 : pressed ? 0.75 : 1,
-        backgroundColor: bright ? gold : quiet ? c.soft : purple,
+        backgroundColor: danger
+          ? "#c62828"
+          : bright
+            ? gold
+            : quiet
+              ? c.soft
+              : purple,
         borderRadius: 17,
         minHeight: 50,
         padding: 12,
         alignItems: "center",
         justifyContent: "center",
         borderBottomWidth: quiet ? 0 : 4,
-        borderColor: bright ? "#efa329" : "#4026ba",
-      })}
+        borderColor: danger ? "#8e1b1b" : bright ? "#efa329" : "#4026ba",
+      }}
     >
       <T
         heavy
@@ -135,6 +150,56 @@ export function Button({
         {label}
       </T>
     </Pressable>
+  );
+}
+export function Field({
+  label,
+  hint,
+  secret,
+  ...props
+}: TextInputProps & { label: string; hint?: string; secret?: boolean }) {
+  const c = useColors(),
+    [shown, reveal] = useState(false);
+  return (
+    <View style={{ gap: 6 }}>
+      <T size={14}>{label}</T>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          backgroundColor: c.card,
+          borderColor: c.soft,
+          borderWidth: 2,
+          borderRadius: 15,
+        }}
+      >
+        <TextInput
+          autoCapitalize="none"
+          autoCorrect={false}
+          accessibilityLabel={label}
+          accessibilityHint={hint}
+          placeholderTextColor={c.muted}
+          {...props}
+          secureTextEntry={secret && !shown}
+          style={{ flex: 1, color: c.ink, padding: 14, fontSize: 17 }}
+        />
+        {secret && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${shown ? "Hide" : "Show"} ${label.toLowerCase()}`}
+            onPress={() => reveal(!shown)}
+            style={{ padding: 13 }}
+          >
+            {shown ? <EyeOff color={c.muted} /> : <Eye color={c.muted} />}
+          </Pressable>
+        )}
+      </View>
+      {hint && (
+        <T size={13} color={c.muted}>
+          {hint}
+        </T>
+      )}
+    </View>
   );
 }
 export function Page({

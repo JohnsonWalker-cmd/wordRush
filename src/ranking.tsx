@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { TextInput } from "react-native";
+import { Pressable, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { Trophy } from "lucide-react-native";
-import { Button, Row, Card, T, useColors } from "./ui";
+import { CountryPicker } from "./country";
+import { Button, Field, Row, Card, T, purple, useColors } from "./ui";
+import { flag } from "./countries";
 import { db, identity } from "./auth";
 type Standing = {
   position: number;
@@ -11,11 +13,6 @@ type Standing = {
   points: number;
   mine: boolean;
 };
-export function flag(code: string) {
-  return Array.from(code.toUpperCase())
-    .map((s) => String.fromCodePoint(s.charCodeAt(0) + 127397))
-    .join("");
-}
 export function Board({ preview = false }: { preview?: boolean }) {
   const [period, set] = useState("Classic"),
     [country, filter] = useState(""),
@@ -42,12 +39,6 @@ export function Board({ preview = false }: { preview?: boolean }) {
         </T>
       </Card>
     );
-  const style = {
-    color: c.ink,
-    backgroundColor: c.soft,
-    padding: 14,
-    borderRadius: 14,
-  };
   return (
     <Card>
       <Row>
@@ -61,28 +52,47 @@ export function Board({ preview = false }: { preview?: boolean }) {
       </Row>
       {!preview && (
         <>
-          {["Classic", "Weekly", "Daily"].map((p) => (
-            <Button
-              key={p}
-              label={p === "Classic" ? "Classic · All time" : p}
-              quiet={p !== period}
-              onPress={() => set(p)}
-            />
-          ))}
-          <TextInput
-            accessibilityLabel="Country code"
-            placeholder="Country code · All"
-            placeholderTextColor={c.muted}
-            style={style}
-            maxLength={2}
-            value={country}
-            onChangeText={filter}
-          />
-          <TextInput
-            accessibilityLabel="Search players"
+          <View
+            accessibilityRole="tablist"
+            style={{
+              flexDirection: "row",
+              padding: 4,
+              borderRadius: 15,
+              backgroundColor: c.soft,
+            }}
+          >
+            {["Classic", "Weekly", "Daily"].map((p) => (
+              <Pressable
+                key={p}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: p === period }}
+                onPress={() => set(p)}
+                style={{
+                  flex: 1,
+                  minHeight: 44,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: 12,
+                  backgroundColor: p === period ? purple : "transparent",
+                }}
+              >
+                <T heavy size={15} color={p === period ? "white" : c.accent}>
+                  {p}
+                </T>
+              </Pressable>
+            ))}
+          </View>
+          <T size={13} color={c.muted}>
+            {period === "Classic"
+              ? "Best ranked Classic scores of all time"
+              : period === "Weekly"
+                ? "Best ranked Classic scores this week (UTC)"
+                : "Today's Daily Challenge scores (UTC)"}
+          </T>
+          <CountryPicker all value={country} onChange={filter} />
+          <Field
+            label="Search players"
             placeholder="Find a username"
-            placeholderTextColor={c.muted}
-            style={style}
             value={needle}
             onChangeText={search}
           />
@@ -98,14 +108,25 @@ export function Board({ preview = false }: { preview?: boolean }) {
         q.data
           .filter((p) => !preview || p.position <= 3 || p.mine)
           .map((p) => (
-            <Row key={p.username}>
-              <T color={c.accent}>#{p.position}</T>
-              <T numberOfLines={1} style={{ flex: 1 }} heavy>
-                {flag(p.country_code)} {p.username}
-                {p.mine ? " (you)" : ""}
-              </T>
-              <T>{p.points} pts</T>
-            </Row>
+            <View
+              key={p.username}
+              style={{
+                padding: 10,
+                borderRadius: 12,
+                borderWidth: 2,
+                borderColor: p.mine ? c.accent : "transparent",
+                backgroundColor: p.mine ? c.soft : "transparent",
+              }}
+            >
+              <Row>
+                <T color={c.accent}>#{p.position}</T>
+                <T numberOfLines={1} style={{ flex: 1 }} heavy>
+                  {flag(p.country_code)} {p.username}
+                  {p.mine ? " (you)" : ""}
+                </T>
+                <T>{p.points} pts</T>
+              </Row>
+            </View>
           ))
       )}
     </Card>
