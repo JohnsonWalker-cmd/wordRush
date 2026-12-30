@@ -6,6 +6,7 @@ export function Tiles({ word }: { word: string }) {
   return (
     <View
       style={{
+        alignSelf: "stretch",
         flexDirection: "row",
         justifyContent: "center",
         alignItems: "center",

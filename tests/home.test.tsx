@@ -1,10 +1,12 @@
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import Home from "../app/(tabs)/index";
+import { arrival } from "../src/arrival";
 import { identity } from "../src/auth";
 import { session } from "../src/game/store";
 import { usePrefs } from "../src/ui";
 const mockInvoke = jest.fn(),
-  mockPush = jest.fn();
+  mockPush = jest.fn(),
+  mockSetParams = jest.fn();
 let mockProfile: { best: number; xp: number; country_code: string } | undefined;
 jest.mock("@react-native-async-storage/async-storage", () =>
   jest.requireActual(
@@ -12,7 +14,7 @@ jest.mock("@react-native-async-storage/async-storage", () =>
   ),
 );
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush }),
+  useRouter: () => ({ push: mockPush, setParams: mockSetParams }),
   useFocusEffect: (effect: () => () => void) =>
     jest.requireActual("react").useEffect(effect, [effect]),
 }));
@@ -29,6 +31,7 @@ beforeEach(async () => {
   await act(async () => {
     usePrefs.setState({ intro: true });
     identity.setState({ id: "" });
+    arrival.setState({ outcome: "" });
     session.setState({ busy: false, error: "" });
   });
 });
@@ -115,4 +118,24 @@ test("best score is a dash until the profile arrives", () => {
   mockProfile = { best: 0, xp: 0, country_code: "GH" };
   view.rerender(<Home />);
   expect(view.getByText("Best 0")).toBeTruthy();
+});
+test("a confirmed email leads to sign in, or welcomes a signed-in player", async () => {
+  // A link opened in a new browser has not seen the introduction.
+  usePrefs.setState({ intro: false });
+  arrival.setState({ outcome: "confirmed" });
+  const view = render(<Home />);
+  await waitFor(() =>
+    expect(mockSetParams).toHaveBeenCalledWith({ code: undefined }),
+  );
+  fireEvent.press(view.getByText("Sign in"));
+  expect(mockPush).toHaveBeenCalledWith("/account");
+  await act(async () => {
+    identity.setState({ id: "me" });
+  });
+  expect(view.queryByText("Email confirmed")).toBeNull();
+  await act(async () => {
+    arrival.setState({ outcome: "signedIn" });
+  });
+  fireEvent.press(view.getByText("Got it"));
+  expect(view.queryByText(/signed in!/)).toBeNull();
 });
