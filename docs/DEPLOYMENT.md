@@ -20,7 +20,7 @@ In Auth → Email Templates → Reset Password, include the OTP placeholder `{{ 
 ## Web release on Vercel
 
 1. Import the GitHub repository in Vercel. `vercel.json` sets the build command, output folder and page routing.
-2. Add `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` and `EXPO_PUBLIC_CONTACT_EMAIL` as environment variables. The contact address appears publicly in the privacy policy. Set `SITE_URL` only if link previews should use a different address from the Vercel production domain. Never add the service role key.
+2. Add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as environment variables. The public contact address is set in `app/privacy.tsx`. Set `SITE_URL` only if link previews should use a different address from the Vercel production domain. Never add the service role key.
 3. In Supabase Authentication → URL Configuration, set the Site URL to the live address. Confirmation links open there.
 4. Connect a custom SMTP provider in Supabase before inviting players. The built-in sender is for testing.
 5. On the live site, refresh `/settings`, register with a new email, recover the password, finish a ranked game and share the result.

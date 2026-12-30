@@ -1,5 +1,6 @@
+import { Linking } from "react-native";
 import { Card, Page, T, useColors } from "../src/ui";
-const contact = process.env.EXPO_PUBLIC_CONTACT_EMAIL;
+const contact = "sakajohnson1@gmail.com";
 const sections: [string, string[]][] = [
   [
     "What we collect",
@@ -58,14 +59,21 @@ export default function Privacy() {
           ))}
         </Card>
       ))}
-      {contact && (
-        <Card>
-          <T heavy size={18} accessibilityRole="header">
-            Contact
-          </T>
-          <T size={15}>Questions about your data? Email {contact}.</T>
-        </Card>
-      )}
+      <Card>
+        <T heavy size={18} accessibilityRole="header">
+          Contact
+        </T>
+        <T size={15}>Questions about your data? Email us:</T>
+        <T
+          heavy
+          color={c.accent}
+          accessibilityRole="link"
+          onPress={() => Linking.openURL(`mailto:${contact}`).catch(() => {})}
+          style={{ paddingVertical: 10 }}
+        >
+          {contact}
+        </T>
+      </Card>
     </Page>
   );
 }
