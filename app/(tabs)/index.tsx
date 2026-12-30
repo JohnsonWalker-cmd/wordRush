@@ -1,6 +1,7 @@
 import { Progress } from "../../src/progress";
 import { Board } from "../../src/ranking";
 import { Competition, useRanked } from "../../src/competition";
+import { arrival } from "../../src/arrival";
 import { db, identity, useProfile } from "../../src/auth";
 import { Pressable, View } from "react-native";
 import {
@@ -11,6 +12,7 @@ import {
   UserRound,
   Zap,
 } from "lucide-react-native";
+import { useEffect } from "react";
 import { useRouter } from "expo-router";
 import {
   Button,
@@ -31,6 +33,7 @@ export default function Home() {
     intro = usePrefs((s) => s.intro),
     runs = historyStore((s) => s.runs),
     id = identity((s) => s.id),
+    outcome = arrival((s) => s.outcome),
     ranked = useRanked("Classic");
   const { data: profile } = useProfile();
   const best = Math.max(
@@ -41,7 +44,16 @@ export default function Home() {
     begin("Classic");
     r.push("/game");
   };
-  if (!intro) return <Intro />;
+  // The router remembers the address it opened with, including a used code.
+  const { setParams } = r;
+  useEffect(() => {
+    if (!outcome) return;
+    // Wait until the router has written its own address.
+    const timer = setTimeout(() => setParams({ code: undefined }), 100);
+    return () => clearTimeout(timer);
+  }, [outcome, setParams]);
+  // Someone arriving from an email needs the result before the introduction.
+  if (!intro && !outcome) return <Intro />;
   return (
     <Page tabs>
       <Row>
@@ -68,6 +80,33 @@ export default function Home() {
           <Settings color={c.ink} />
         </Pressable>
       </Row>
+      {outcome === "signedIn" && !!id && (
+        <Card>
+          <T heavy size={18} accessibilityLiveRegion="polite">
+            Email confirmed. You’re signed in!
+          </T>
+          <Button
+            quiet
+            label="Got it"
+            onPress={() => arrival.setState({ outcome: "" })}
+          />
+        </Card>
+      )}
+      {(outcome === "confirmed" || outcome === "expired") && !id && (
+        <Card>
+          <T heavy size={18} accessibilityLiveRegion="polite">
+            {outcome === "confirmed"
+              ? "Email confirmed"
+              : "This link has expired or was already used"}
+          </T>
+          <T color={c.muted}>
+            {outcome === "confirmed"
+              ? "Sign in with your email and password to start competing."
+              : "Your email may already be confirmed, so try signing in."}
+          </T>
+          <Button label="Sign in" onPress={() => r.push("/account")} />
+        </Card>
+      )}
       <Progress />
       <Card bg={purple}>
         <Row>

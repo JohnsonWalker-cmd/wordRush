@@ -80,7 +80,10 @@ export default function Account() {
             : res.error.message,
         );
       if (res.data.session) r.replace("/");
-      else notify("Check your email to confirm your account, then sign in.");
+      else
+        notify(
+          "Check your email and open the link to confirm your account. Look in spam if you can’t see it.",
+        );
     } catch {
       notify("Connection failed. Please retry.");
     }
